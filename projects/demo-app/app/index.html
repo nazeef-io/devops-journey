@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Profile</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #f9f9f9;
+    }
+    h1 {
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, textarea {
+      width: 300px;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 15px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    img {
+      width: 100px;
+      height: 100px;
+      margin-top: 20px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>User Profile</h1>
+
+  <img id="profile-pic" src="/profile-picture" alt="Profile Picture">
+
+  <form id="profileForm">
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name">
+
+    <label for="email">Email:</label>
+    <input type="text" id="email" name="email">
+
+    <label for="interests">Interests:</label>
+    <textarea id="interests" name="interests" rows="3"></textarea>
+
+    <button type="submit">Update Profile</button>
+  </form>
+
+  <script>
+    // Fetch user profile when page loads
+    async function loadProfile() {
+      const response = await fetch('/get-profile');
+      const data = await response.json();
+
+      document.getElementById('name').value = data.name || '';
+      document.getElementById('email').value = data.email || '';
+      document.getElementById('interests').value = data.interests || '';
+    }
+
+    // Update profile when form submitted
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const user = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        interests: document.getElementById('interests').value
+      };
+
+      const res = await fetch('/update-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(user)
+      });
+
+      const result = await res.json();
+      alert('✅ Profile updated successfully!');
+      console.log(result);
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>
